@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastro de Hóspede - Aluguel de Temporada</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 16px;
+        }
+
+        .progress-bar {
+            background: rgba(255,255,255,0.2);
+            height: 6px;
+            margin-top: 20px;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: white;
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .form-content {
+            padding: 40px;
+        }
+
+        .form-section {
+            margin-bottom: 40px;
+        }
+
+        .section-title {
+            color: #667eea;
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .required {
+            color: #e74c3c;
+            margin-left: 3px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: start;
+            gap: 10px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+            margin-top: 3px;
+        }
+
+        .checkbox-group label {
+            margin-bottom: 0;
+            font-weight: normal;
+            font-size: 13px;
+            color: #555;
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .success-message {
+            display: none;
+            background: #d4edda;
+            color: #155724;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #c3e6cb;
+        }
+
+        .error-message {
+            display: none;
+            background: #f8d7da;
+            color: #721c24;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #f5c6cb;
+        }
+
+        .help-text {
+            font-size: 12px;
+            color: #6c757d;
+            margin-top: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .form-content {
+                padding: 20px;
+            }
+
+            .header {
+                padding: 30px 20px;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📋 Cadastro de Hóspede</h1>
+            <p>Preencha seus dados para concluir a reserva</p>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressBar"></div>
+            </div>
+        </div>
+
+        <div class="form-content">
+            <div class="success-message" id="successMessage">
+                ✓ Cadastro enviado com sucesso! Você receberá uma confirmação em breve.
+            </div>
+
+            <div class="error-message" id="errorMessage">
+                ✗ Erro ao enviar o formulário. Por favor, tente novamente.
+            </div>
+
+            <form id="guestForm">
+                <!-- Dados Pessoais -->
+                <div class="form-section">
+                    <h2 class="section-title">👤 Dados Pessoais</h2>
+                    
+                    <div class="form-group">
+                        <label>Nome Completo <span class="required">*</span></label>
+                        <input type="text" name="nome_completo" required>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>CPF/Passaporte <span class="required">*</span></label>
+                            <input type="text" name="documento" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Data de Nascimento <span class="required">*</span></label>
+                            <input type="date" name="data_nascimento" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Email <span class="required">*</span></label>
+                            <input type="email" name="email" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Telefone/WhatsApp <span class="required">*</span></label>
+                            <input type="tel" name="telefone" placeholder="(00) 00000-0000" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Nacionalidade <span class="required">*</span></label>
+                        <select name="nacionalidade" required>
+                            <option value="">Selecione...</option>
+                            <option value="Brasileira">Brasileira</option>
+                            <option value="Outra">Outra</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Endereço -->
+                <div class="form-section">
+                    <h2 class="section-title">🏠 Endereço Residencial</h2>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>CEP <span class="required">*</span></label>
+                            <input type="text" name="cep" id="cep" placeholder="00000-000" required>
+                            <div class="help-text">Digite o CEP para preenchimento automático</div>
+                        </div>
+                        <div class="form-group">
+                            <label>Cidade <span class="required">*</span></label>
+                            <input type="text" name="cidade" id="cidade" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Estado <span class="required">*</span></label>
+                            <input type="text" name="estado" id="estado" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Bairro <span class="required">*</span></label>
+                            <input type="text" name="bairro" id="bairro" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Rua/Avenida <span class="required">*</span></label>
+                        <input type="text" name="rua" id="rua" required>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Número <span class="required">*</span></label>
+                            <input type="text" name="numero" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Complemento</label>
+                            <input type="text" name="complemento" placeholder="Apto, bloco, etc.">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dados da Reserva -->
+                <div class="form-section">
+                    <h2 class="section-title">📅 Dados da Reserva</h2>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Data de Check-in <span class="required">*</span></label>
+                            <input type="date" name="checkin" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Data de Check-out <span class="required">*</span></label>
+                            <input type="date" name="checkout" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Número de Adultos <span class="required">*</span></label>
+                            <input type="number" name="adultos" min="1" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Número de Crianças</label>
+                            <input type="number" name="criancas" min="0" value="0">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Horário Estimado de Chegada</label>
+                        <input type="time" name="horario_chegada">
+                    </div>
+                </div>
+
+                <!-- Informações Adicionais -->
+                <div class="form-section">
+                    <h2 class="section-title">ℹ️ Informações Adicionais</h2>
+                    
+                    <div class="form-group">
+                        <label>Veículo e Placa</label>
+                        <input type="text" name="veiculo" placeholder="Ex: Fiat Uno - ABC-1234">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Como conheceu o imóvel?</label>
+                        <select name="origem">
+                            <option value="">Selecione...</option>
+                            <option value="Airbnb">Airbnb</option>
+                            <option value="Booking">Booking.com</option>
+                            <option value="Instagram">Instagram</option>
+                            <option value="Indicação">Indicação de amigos</option>
+                            <option value="Google">Pesquisa no Google</option>
+                            <option value="Outro">Outro</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Observações ou Pedidos Especiais</label>
+                        <textarea name="observacoes" placeholder="Alguma necessidade especial ou pedido?"></textarea>
+                    </div>
+                </div>
+
+                <!-- Termos e Condições -->
+                <div class="form-section">
+                    <h2 class="section-title">📜 Termos e Condições</h2>
+                    
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="termos" name="aceite_termos" required>
+                        <label for="termos">
+                            Li e aceito os <a href="#" target="_blank">termos de uso e política de cancelamento</a> <span class="required">*</span>
+                        </label>
+                    </div>
+
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="privacidade" name="aceite_privacidade" required>
+                        <label for="privacidade">
+                            Concordo com a <a href="#" target="_blank">política de privacidade</a> e autorizo o uso dos meus dados para fins de gestão da reserva, conforme LGPD <span class="required">*</span>
+                        </label>
+                    </div>
+
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="veracidade" name="aceite_veracidade" required>
+                        <label for="veracidade">
+                            Declaro que todas as informações fornecidas são verdadeiras <span class="required">*</span>
+                        </label>
+                    </div>
+                </div>
+
+                <button type="submit" class="submit-btn" id="submitBtn">
+                    Enviar Cadastro
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Atualização da barra de progresso
+        const form = document.getElementById('guestForm');
+        const progressBar = document.getElementById('progressBar');
+        const submitBtn = document.getElementById('submitBtn');
+
+        function updateProgress() {
+            const inputs = form.querySelectorAll('input:required, select:required, textarea:required');
+            let filled = 0;
+            
+            inputs.forEach(input => {
+                if (input.type === 'checkbox') {
+                    if (input.checked) filled++;
+                } else if (input.value.trim() !== '') {
+                    filled++;
+                }
+            });
+            
+            const percentage = (filled / inputs.length) * 100;
+            progressBar.style.width = percentage + '%';
+        }
+
+        form.addEventListener('input', updateProgress);
+        form.addEventListener('change', updateProgress);
+
+        // Busca CEP automaticamente
+        const cepInput = document.getElementById('cep');
+        
+        cepInput.addEventListener('blur', function() {
+            const cep = this.value.replace(/\D/g, '');
+            
+            if (cep.length === 8) {
+                fetch(`https://viacep.com.br/ws/${cep}/json/`)
+                    .then(response => response.json())
+                    .then(data => {
+                        if (!data.erro) {
+                            document.getElementById('rua').value = data.logradouro;
+                            document.getElementById('bairro').value = data.bairro;
+                            document.getElementById('cidade').value = data.localidade;
+                            document.getElementById('estado').value = data.uf;
+                        }
+                    })
+                    .catch(error => console.log('Erro ao buscar CEP:', error));
+            }
+        });
+
+        // Submissão do formulário
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const successMessage = document.getElementById('successMessage');
+            const errorMessage = document.getElementById('errorMessage');
+            
+            // Desabilita botão durante envio
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Enviando...';
+            
+            // Coleta os dados do formulário
+            const formData = new FormData(form);
+            
+            // COLE AQUI A URL DO SEU GOOGLE APPS SCRIPT
+            const scriptURL = 'https://script.google.com/macros/s/AKfycbwdhxfNKHjkRuV7L0fQsXhycswu-sopQbPjxS2sQ9zZQRwIEaktXV-jO7s2DQn7deUa/exec';
+            
+            // Envia os dados
+            fetch(scriptURL, {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                console.log('Sucesso:', data);
+                successMessage.style.display = 'block';
+                errorMessage.style.display = 'none';
+                form.reset();
+                updateProgress();
+                
+                // Rola para a mensagem de sucesso
+                successMessage.scrollIntoView({ behavior: 'smooth' });
+                
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Enviar Cadastro';
+            })
+            .catch(error => {
+                console.error('Erro:', error);
+                errorMessage.style.display = 'block';
+                successMessage.style.display = 'none';
+                
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Enviar Cadastro';
+            });
+        });
+    </script>
+</body>
+</html>
